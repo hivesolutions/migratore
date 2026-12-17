@@ -17,7 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-*
+* Double quotes of the values inserted, updated or searched, that were stored doubled
+* Search of the rows with an unset value, that matched none of them
+* Selection of a range of ordered rows, that failed with an invalid query
 
 ## [0.12.0] - 2026-10-24
 

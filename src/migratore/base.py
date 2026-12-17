@@ -657,7 +657,6 @@ class Database(Console):
 
         value = value.replace("'", "''")
         value = value.replace("\\", "\\\\")
-        value = value.replace('"', '""')
 
         return "'" + value + "'"
 
@@ -747,13 +746,6 @@ class Table(Console):
         if where:
             buffer.write(" where ")
             buffer.write(where)
-        if range:
-            offset = str(range[0])
-            limit = str(range[1])
-            buffer.write(" limit ")
-            buffer.write(limit)
-            buffer.write(" offset ")
-            buffer.write(offset)
         if order_by:
             is_first = True
             buffer.write(" order by ")
@@ -764,6 +756,13 @@ class Table(Console):
                     buffer.write(", ")
                 order_s = " ".join(order)
                 buffer.write(order_s)
+        if range:
+            offset = str(range[0])
+            limit = str(range[1])
+            buffer.write(" limit ")
+            buffer.write(limit)
+            buffer.write(" offset ")
+            buffer.write(offset)
 
     def ensure_column(self, name, type="integer", index=False, types=("hash", "btree")):
         names = self.owner.names_table(self.name)
@@ -952,6 +951,9 @@ class Table(Console):
             else:
                 buffer.write(" and ")
             buffer.write(key)
+            if value == None:
+                buffer.write(" is null")
+                continue
             buffer.write(" = ")
             buffer.write_value(value)
 
