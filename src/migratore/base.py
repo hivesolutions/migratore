@@ -591,6 +591,9 @@ class Database(Console):
             table.index_column(field, types=("hash",))
         return table
 
+    def drop_relation(self, name):
+        self.drop_table(name)
+
     def _debug(self, message, title=None):
         if not self.debug:
             return

@@ -41,6 +41,30 @@ class BaseTest(unittest.TestCase):
         self.assertEqual(table.type_column("username"), "longtext")
         self.assertEqual(table.type_column("password"), "longtext")
 
+    def test_drop_relation(self):
+        db = migratore.Migratore.get_test()
+        db.create_table("users")
+        db.create_table("groups")
+        table = db.create_relation("users_groups", "users", "groups")
+
+        self.assertEqual(db.exists_table("users_groups"), True)
+        self.assertEqual(table.has_index("users"), True)
+        self.assertEqual(table.has_index("groups"), True)
+
+        db.drop_relation("users_groups")
+
+        self.assertEqual(db.exists_table("users_groups"), False)
+        self.assertEqual(db.exists_table("users"), True)
+        self.assertEqual(db.exists_table("groups"), True)
+
+        with self.assertRaises(Exception):
+            db.drop_relation("users_groups")
+
+        table = db.create_relation("users_groups", "users", "groups")
+
+        self.assertEqual(db.exists_table("users_groups"), True)
+        self.assertEqual(table.has_index("users"), True)
+
     def test_rename(self):
         db = migratore.Migratore.get_test()
         table = db.create_table("users")
