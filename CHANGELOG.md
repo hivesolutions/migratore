@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Double quotes of the values inserted, updated or searched, that were stored doubled
 * Search of the rows with an unset value, that matched none of them
 * Selection of a range of ordered rows, that failed with an invalid query
+* Run of a table without a title, that repeated its first step forever
+* Apply of a table with a limit, that went on to the end of its last page
+* Insertion in a relation table, that failed looking for its identifier
 
 ## [0.12.0] - 2026-10-24
 

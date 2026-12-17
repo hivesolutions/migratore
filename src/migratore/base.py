@@ -826,6 +826,7 @@ class Table(Console):
                 break
 
             callable(self, index)
+            index += 1
 
             if not title:
                 continue
@@ -834,8 +835,6 @@ class Table(Console):
             percentage = int(ratio * 100)
 
             self.percent(title, percentage)
-
-            index += 1
 
         if not title:
             return
@@ -856,15 +855,16 @@ class Table(Console):
         while True:
             if index >= count:
                 break
-            range = (index, ITER_SIZE)
+            size = min(ITER_SIZE, count - index)
+            range = (index, size)
             results = (
-                source[index : index + ITER_SIZE]
+                source[index : index + size]
                 if eager
                 else self.select(where=where, range=range, **kwargs)
             )
             for result in results:
                 callable(result)
-            index += ITER_SIZE
+            index += size
 
             if not title:
                 continue
@@ -960,6 +960,8 @@ class Table(Console):
         return buffer.join()
 
     def _identifier(self, kwargs):
+        if self.identifier == None:
+            return
         if self.identifier in kwargs:
             return
         value = (self.last(self.identifier) or 0) + 1
