@@ -591,6 +591,9 @@ class Database(Console):
             table.index_column(field, types=("hash",))
         return table
 
+    def drop_relation(self, name):
+        self.drop_table(name)
+
     def _debug(self, message, title=None):
         if not self.debug:
             return
@@ -654,7 +657,6 @@ class Database(Console):
 
         value = value.replace("'", "''")
         value = value.replace("\\", "\\\\")
-        value = value.replace('"', '""')
 
         return "'" + value + "'"
 
@@ -744,13 +746,6 @@ class Table(Console):
         if where:
             buffer.write(" where ")
             buffer.write(where)
-        if range:
-            offset = str(range[0])
-            limit = str(range[1])
-            buffer.write(" limit ")
-            buffer.write(limit)
-            buffer.write(" offset ")
-            buffer.write(offset)
         if order_by:
             is_first = True
             buffer.write(" order by ")
@@ -761,6 +756,13 @@ class Table(Console):
                     buffer.write(", ")
                 order_s = " ".join(order)
                 buffer.write(order_s)
+        if range:
+            offset = str(range[0])
+            limit = str(range[1])
+            buffer.write(" limit ")
+            buffer.write(limit)
+            buffer.write(" offset ")
+            buffer.write(offset)
 
     def ensure_column(self, name, type="integer", index=False, types=("hash", "btree")):
         names = self.owner.names_table(self.name)
@@ -824,6 +826,7 @@ class Table(Console):
                 break
 
             callable(self, index)
+            index += 1
 
             if not title:
                 continue
@@ -832,8 +835,6 @@ class Table(Console):
             percentage = int(ratio * 100)
 
             self.percent(title, percentage)
-
-            index += 1
 
         if not title:
             return
@@ -854,15 +855,16 @@ class Table(Console):
         while True:
             if index >= count:
                 break
-            range = (index, ITER_SIZE)
+            size = min(ITER_SIZE, count - index)
+            range = (index, size)
             results = (
-                source[index : index + ITER_SIZE]
+                source[index : index + size]
                 if eager
                 else self.select(where=where, range=range, **kwargs)
             )
             for result in results:
                 callable(result)
-            index += ITER_SIZE
+            index += size
 
             if not title:
                 continue
@@ -949,12 +951,17 @@ class Table(Console):
             else:
                 buffer.write(" and ")
             buffer.write(key)
+            if value == None:
+                buffer.write(" is null")
+                continue
             buffer.write(" = ")
             buffer.write_value(value)
 
         return buffer.join()
 
     def _identifier(self, kwargs):
+        if self.identifier == None:
+            return
         if self.identifier in kwargs:
             return
         value = (self.last(self.identifier) or 0) + 1
